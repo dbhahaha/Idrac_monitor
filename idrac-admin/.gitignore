@@ -1,0 +1,8 @@
+bin/
+*.exe
+*.log
+vendor/
+.idea/
+.vscode/
+*.local.yaml
+configs/config.local.yaml

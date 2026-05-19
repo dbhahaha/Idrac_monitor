@@ -1,0 +1,51 @@
+app:
+  name: idrac-admin
+  mode: debug
+  port: 8080
+  admin_init_password: "change_me_admin_password"
+  # 0 = disable inline collector and use the standalone scheduler.
+  # Recommended local value: 10.
+  collect_interval: 10
+
+mysql:
+  host: 127.0.0.1
+  port: 3306
+  username: idrac
+  password: changeme_idrac
+  database: idrac
+  charset: utf8mb4
+  parse_time: true
+  loc: Local
+  max_idle_conns: 2
+  max_open_conns: 30
+  conn_max_lifetime: 600
+
+redis:
+  host: 127.0.0.1
+  port: 6379
+  password: changeme_redis
+  db: 0
+  pool_size: 50
+
+jwt:
+  secret: "change_me_to_a_long_random_jwt_secret"
+  access_expire: 28800
+  refresh_expire: 604800
+
+crypto:
+  # AES-256-GCM key for BMC credential encryption. Must be 32 ASCII bytes.
+  key: "change_me_32_byte_secret_key_000"
+
+log:
+  level: info
+  file: ""
+
+# Time-series backend: mysql or victoria.
+tsdb:
+  driver: mysql
+  victoria:
+    base_url: "http://127.0.0.1:8428"
+    username: ""
+    password: ""
+    timeout: 10
+    step: 60

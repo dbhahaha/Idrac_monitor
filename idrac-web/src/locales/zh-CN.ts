@@ -1,0 +1,70 @@
+export default {
+  app: {
+    title: 'iDRAC 监控平台',
+    monitor: '监控大屏'
+  },
+  common: {
+    refresh: '刷新',
+    create: '新增',
+    edit: '编辑',
+    delete: '删除',
+    save: '保存',
+    cancel: '取消',
+    confirm: '确认',
+    submit: '提交',
+    search: '搜索',
+    export: '导出',
+    import: '导入',
+    detail: '详情',
+    operation: '操作',
+    status: '状态',
+    enabled: '启用',
+    disabled: '禁用',
+    yes: '是',
+    no: '否',
+    success: '成功',
+    fail: '失败',
+    unknown: '未知',
+    ok: '正常',
+    warning: '警告',
+    critical: '严重',
+    info: '信息',
+    profile: '个人设置',
+    logout: '退出登录',
+    language: '语言'
+  },
+  menu: {
+    dashboard: '仪表盘',
+    assets: '资产管理',
+    serverDetail: '服务器详情',
+    rack3d: '机柜 3D 视图',
+    rackAssign: 'U 位分配',
+    alerts: '告警中心',
+    alertRules: '告警规则',
+    notify: '通知通道',
+    maint: '维保管理',
+    users: '用户管理',
+    audit: '操作审计',
+    reports: '报表中心',
+    lifecycle: '生命周期工单',
+    sso: 'SSO 配置',
+    tenants: '租户管理'
+  },
+  login: {
+    title: 'iDRAC 监控平台',
+    subtitle: '统一管理服务器带外管理口',
+    username: '用户名',
+    password: '密码',
+    login: '登录',
+    sso: '外部登录'
+  },
+  report: {
+    title: '报表中心',
+    serversExcel: '资产清单（Excel）',
+    serversDesc: '导出所有服务器及其位置、保修、连通状态。',
+    exportServers: '导出资产 Excel',
+    alertsExcel: '告警清单（Excel）',
+    alertsDesc: '导出告警列表，可按状态、级别筛选。',
+    exportAlerts: '导出告警 Excel'
+  }
+}

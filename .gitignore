@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build outputs
+dist/
+bin/
+coverage/
+*.exe
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.local.yaml
+configs/config.local.yaml
+idrac-admin/configs/config.local.yaml
+
+# Logs and temporary files
+*.log
+*.tmp
+*.cache
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Frontend generated type declarations
+idrac-web/auto-imports.d.ts
+idrac-web/components.d.ts

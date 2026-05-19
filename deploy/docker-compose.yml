@@ -1,0 +1,152 @@
+name: idrac
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: idrac-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TZ: Asia/Shanghai
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-authentication-plugin=mysql_native_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    networks:
+      - idrac-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: idrac-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - idrac-net
+
+  # VictoriaMetrics（可选时序后端；默认走 MySQL）
+  # 启用方法：
+  # 1) 把下面 victoria-metrics 段保留（默认已启用）
+  # 2) 在 idrac-admin / idrac-worker 的 environment 中设置：
+  #    IDRAC_TSDB_DRIVER: victoria
+  #    IDRAC_TSDB_VICTORIA_BASE_URL: http://victoria-metrics:8428
+  # 不需要时直接注释掉本段即可
+  victoria-metrics:
+    image: victoriametrics/victoria-metrics:v1.111.0
+    container_name: idrac-victoria
+    restart: unless-stopped
+    command:
+      - "-retentionPeriod=90d"
+      - "-storageDataPath=/storage"
+      - "-httpListenAddr=:8428"
+    volumes:
+      - victoria_data:/storage
+    ports:
+      - "8428:8428"
+    networks:
+      - idrac-net
+
+  idrac-admin:
+    build:
+      context: ../idrac-admin
+      dockerfile: Dockerfile
+    image: idrac/admin:latest
+    container_name: idrac-admin
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment: &app_env
+      TZ: Asia/Shanghai
+      IDRAC_APP_MODE: release
+      IDRAC_APP_PORT: 8080
+      IDRAC_APP_ADMIN_INIT_PASSWORD: ${ADMIN_INIT_PASSWORD}
+      IDRAC_MYSQL_HOST: mysql
+      IDRAC_MYSQL_PORT: 3306
+      IDRAC_MYSQL_USERNAME: ${MYSQL_USER}
+      IDRAC_MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      IDRAC_MYSQL_DATABASE: ${MYSQL_DATABASE}
+      IDRAC_REDIS_HOST: redis
+      IDRAC_REDIS_PORT: 6379
+      IDRAC_REDIS_PASSWORD: ${REDIS_PASSWORD}
+      IDRAC_JWT_SECRET: ${JWT_SECRET}
+      IDRAC_CRYPTO_KEY: ${ENCRYPT_KEY}
+      IDRAC_APP_COLLECT_INTERVAL: ${COLLECT_INTERVAL:-0}
+      IDRAC_TSDB_DRIVER: ${TSDB_DRIVER:-mysql}
+      IDRAC_TSDB_VICTORIA_BASE_URL: ${VICTORIA_BASE_URL:-http://victoria-metrics:8428}
+    ports:
+      - "8080:8080"
+    networks:
+      - idrac-net
+
+  idrac-worker:
+    image: idrac/admin:latest
+    restart: unless-stopped
+    depends_on:
+      - idrac-admin
+    environment: *app_env
+    entrypoint: ["/app/idrac-worker"]
+    command: ["-c", "/app/configs/config.yaml", "-concurrency", "50"]
+    networks:
+      - idrac-net
+
+  idrac-scheduler:
+    image: idrac/admin:latest
+    container_name: idrac-scheduler
+    restart: unless-stopped
+    depends_on:
+      - idrac-admin
+    environment: *app_env
+    entrypoint: ["/app/idrac-scheduler"]
+    command: ["-c", "/app/configs/config.yaml", "-conn-cron", "@every 5m", "-full-cron", "@every 15m"]
+    networks:
+      - idrac-net
+
+  idrac-web:
+    build:
+      context: ../idrac-web
+      dockerfile: Dockerfile
+    image: idrac/web:latest
+    container_name: idrac-web
+    restart: unless-stopped
+    depends_on:
+      - idrac-admin
+    ports:
+      - "80:80"
+    networks:
+      - idrac-net
+
+volumes:
+  mysql_data:
+    driver: local
+  redis_data:
+    driver: local
+  victoria_data:
+    driver: local
+
+networks:
+  idrac-net:
+    driver: bridge

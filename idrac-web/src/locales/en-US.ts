@@ -1,0 +1,70 @@
+export default {
+  app: {
+    title: 'iDRAC Monitor',
+    monitor: 'Dashboard'
+  },
+  common: {
+    refresh: 'Refresh',
+    create: 'Create',
+    edit: 'Edit',
+    delete: 'Delete',
+    save: 'Save',
+    cancel: 'Cancel',
+    confirm: 'Confirm',
+    submit: 'Submit',
+    search: 'Search',
+    export: 'Export',
+    import: 'Import',
+    detail: 'Detail',
+    operation: 'Action',
+    status: 'Status',
+    enabled: 'Enabled',
+    disabled: 'Disabled',
+    yes: 'Yes',
+    no: 'No',
+    success: 'Success',
+    fail: 'Failed',
+    unknown: 'Unknown',
+    ok: 'OK',
+    warning: 'Warning',
+    critical: 'Critical',
+    info: 'Info',
+    profile: 'Profile',
+    logout: 'Logout',
+    language: 'Language'
+  },
+  menu: {
+    dashboard: 'Dashboard',
+    assets: 'Assets',
+    serverDetail: 'Server Detail',
+    rack3d: 'Rack 3D View',
+    rackAssign: 'Rack Assignment',
+    alerts: 'Alerts',
+    alertRules: 'Alert Rules',
+    notify: 'Notify Channels',
+    maint: 'Warranty',
+    users: 'Users',
+    audit: 'Audit Logs',
+    reports: 'Reports',
+    lifecycle: 'Lifecycle Tickets',
+    sso: 'SSO',
+    tenants: 'Tenants'
+  },
+  login: {
+    title: 'iDRAC Monitor',
+    subtitle: 'Unified BMC management for your servers',
+    username: 'Username',
+    password: 'Password',
+    login: 'Sign in',
+    sso: 'External sign-in'
+  },
+  report: {
+    title: 'Reports',
+    serversExcel: 'Servers (Excel)',
+    serversDesc: 'Export all servers with location, warranty, and connectivity.',
+    exportServers: 'Export Servers',
+    alertsExcel: 'Alerts (Excel)',
+    alertsDesc: 'Export alerts filtered by status / severity.',
+    exportAlerts: 'Export Alerts'
+  }
+}
